@@ -1,0 +1,35 @@
+services:
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: n8n
+    restart: unless-stopped
+    ports:
+      - "${N8N_PORT:-5678}:5678"
+    environment:
+      - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY}
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - WEBHOOK_URL=http://localhost:${N8N_PORT:-5678}/
+      - GENERIC_TIMEZONE=${GENERIC_TIMEZONE:-UTC}
+      - TZ=${GENERIC_TIMEZONE:-UTC}
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
+      - NODE_FUNCTION_ALLOW_BUILTIN=fs,path
+      - HUNTER_API_KEY=${HUNTER_API_KEY}
+      - GOOGLE_SHEET_ID=${GOOGLE_SHEET_ID}
+      - GOOGLE_SHEET_GID=${GOOGLE_SHEET_GID:-0}
+      - OUTREACH_CONFIG_PATH=${OUTREACH_CONFIG_PATH:-/data/config/outreach.json}
+      - RESUME_FILE_PATH=${RESUME_FILE_PATH:-/data/config/resume.pdf}
+      - OUTREACH_TIMEZONE=${OUTREACH_TIMEZONE:-Asia/Kolkata}
+      - DEFAULT_EMAILS_TO_SEND=${DEFAULT_EMAILS_TO_SEND:-25}
+      - DEFAULT_MAX_PER_COMPANY_PER_RUN=${DEFAULT_MAX_PER_COMPANY_PER_RUN:-1}
+      - MAX_LIFETIME_PER_COMPANY=${MAX_LIFETIME_PER_COMPANY:-2}
+      - MIN_DAYS_BETWEEN_SAME_COMPANY=${MIN_DAYS_BETWEEN_SAME_COMPANY:-3}
+      - MIN_DELAY_SECONDS=${MIN_DELAY_SECONDS:-31}
+      - MAX_DELAY_SECONDS=${MAX_DELAY_SECONDS:-40}
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./config:/data/config:ro
+
+volumes:
+  n8n_data:

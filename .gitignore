@@ -1,0 +1,4 @@
+.env
+config/outreach.json
+config/resume.pdf
+config/*.pdf

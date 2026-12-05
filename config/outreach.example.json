@@ -1,0 +1,10 @@
+{
+  "senderFirstName": "Alex",
+  "senderFullName": "Alex Doe",
+  "senderRole": "Backend / Full-Stack Engineer",
+  "portfolioUrl": "https://your-portfolio.example/contact",
+  "phone": "+1 555-0100",
+  "resumeFileName": "Resume.pdf",
+  "subjectTemplate": "Exploring SDE-1 / Backend Engineering Opportunities at {{company}}",
+  "bodyTemplate": "Hi {{name}},\n\nI'm {{senderFirstName}}, a {{senderRole}} working with Python, Node.js, PostgreSQL, and Next.js.\n\nI came across {{company}} and wanted to reach out to learn more about what your team is building. I'd be interested in exploring opportunities where my experience could be useful.\n\nIf there's a relevant opening or someone on your team I should connect with, I'd really appreciate being pointed in the right direction. I've attached my resume for your review.\n\nThanks for your time!\n\nBest regards,\n{{senderFullName}}\n{{senderRole}}\nPortfolio: {{portfolioUrl}}\nPhone: {{phone}}"
+}

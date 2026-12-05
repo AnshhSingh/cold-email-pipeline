@@ -1,0 +1,1150 @@
+{
+  "id": "5CO2n4PrMURlDTn7",
+  "name": "Create Gmail Drafts & Queue Cloud Sending",
+  "active": false,
+  "isArchived": false,
+  "versionId": "f5e8dedd-d074-45db-957e-09429c321542",
+  "activeVersionId": null,
+  "triggerCount": 0,
+  "nodeCount": 22,
+  "createdAt": "2026-11-14T07:58:55.401Z",
+  "updatedAt": "2026-11-15T15:17:39.490Z",
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "tags": [],
+  "parentFolderId": null,
+  "scopes": [
+    "execution:delete",
+    "execution:list",
+    "execution:read",
+    "execution:reveal",
+    "workflow:create",
+    "workflow:delete",
+    "workflow:disableRedaction",
+    "workflow:enableRedaction",
+    "workflow:execute",
+    "workflow:execute-chat",
+    "workflow:export",
+    "workflow:import",
+    "workflow:list",
+    "workflow:move",
+    "workflow:publish",
+    "workflow:read",
+    "workflow:share",
+    "workflow:unpublish",
+    "workflow:unshare",
+    "workflow:update"
+  ],
+  "canExecute": true,
+  "connections": {
+    "Claim Row Before Draft Creation1": {
+      "main": [
+        [
+          {
+            "node": "Restore Contact & Resume1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Restore Contact & Resume1": {
+      "main": [
+        [
+          {
+            "node": "Gmail: Create Draft With Resume1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail: Create Draft With Resume1": {
+      "main": [
+        [
+          {
+            "node": "Validate Draft ID1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record Draft Creation Failure1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Draft ID1": {
+      "main": [
+        [
+          {
+            "node": "Save Draft ID & Queue1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Draft ID & Queue1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Contacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Draft Creation Failure1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Contacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets: Read Input Sheet": {
+      "main": [
+        [
+          {
+            "node": "Format Email & Process Fallback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Email & Process Fallback": {
+      "main": [
+        [
+          {
+            "node": "Build Dynamic Email & Attach Resume",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Contacts": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Claim Row Before Draft Creation1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse, Merge & Deduplicate All 3 Sources": {
+      "main": [
+        [
+          {
+            "node": "If New Unique Leads Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If New Unique Leads Found": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets: Append Unique Leads to Master Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Google Sheets: Read Input Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets: Append Unique Leads to Master Sheet": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets: Read Input Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Apollo CSV": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets: Read Existing Master Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets: Read Existing Master Sheet": {
+      "main": [
+        [
+          {
+            "node": "Prepare Hunter Domains",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hunter: Domain Search": {
+      "main": [
+        [
+          {
+            "node": "Parse, Merge & Deduplicate All 3 Sources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Dynamic Email & Attach Resume": {
+      "main": [
+        [
+          {
+            "node": "Compose SDE-1 Email Subject & Body",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compose SDE-1 Email Subject & Body": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Contacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When I Click Execute Workflow": {
+      "main": [
+        [
+          {
+            "node": "Has Apollo CSV File?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead Intake Form (CSV / Hunter / Serper)": {
+      "main": [
+        [
+          {
+            "node": "Has Apollo CSV File?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Apollo CSV File?": {
+      "main": [
+        [
+          {
+            "node": "Extract Apollo CSV",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Google Sheets: Read Existing Master Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Hunter Domains": {
+      "main": [
+        [
+          {
+            "node": "Has Hunter Domains to Query?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Hunter Domains to Query?": {
+      "main": [
+        [
+          {
+            "node": "Hunter: Domain Search",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Parse, Merge & Deduplicate All 3 Sources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.GOOGLE_SHEET_ID }}"
+        },
+        "sheetName": {
+          "__regex": "https:\\/\\/docs\\.google\\.com\\/spreadsheets\\/d\\/[0-9a-zA-Z\\-_]+.*\\#gid=([0-9]+)",
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ \"https://docs.google.com/spreadsheets/d/\" + $env.GOOGLE_SHEET_ID + \"/edit?gid=\" + ($env.GOOGLE_SHEET_GID || \"0\") + \"#gid=\" + ($env.GOOGLE_SHEET_GID || \"0\") }}"
+        },
+        "columns": {
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": true,
+              "display": true,
+              "displayName": "row_number",
+              "id": "row_number",
+              "removed": false,
+              "required": false,
+              "type": "number"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Status",
+              "id": "Status",
+              "removed": false,
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "Status": "DRAFTING",
+            "row_number": "={{ $(\"Loop Over Contacts\").item.json.row_number }}"
+          }
+        },
+        "options": {}
+      },
+      "name": "Claim Row Before Draft Creation1",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3472,
+        256
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "id": "ea236bc6-a4e3-46ae-a70d-d02dac0d15ba",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const contact = $(\"Loop Over Contacts\").item;\nreturn [{ json: { ...contact.json }, binary: contact.binary, pairedItem: { item: 0 } }];"
+      },
+      "name": "Restore Contact & Resume1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "id": "a087af6e-14b8-4d40-ab70-5b9f4bbc6c85",
+      "position": [
+        3696,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ $json.Email_Subject }}",
+        "emailType": "html",
+        "message": "={{ '<div style=\"width:100%;font-family:Arial,sans-serif;font-size:14px;line-height:1.6;color:#222;\">' +\n  $json.Email_Body.split('\\n\\n').map(paragraph =>\n    '<p style=\"margin:0 0 16px;\">' +\n    paragraph\n      .replace(/&/g, '&amp;')\n      .replace(/</g, '&lt;')\n      .replace(/>/g, '&gt;')\n      .replace(/\\n/g, '<br>') +\n    '</p>'\n  ).join('') +\n  '</div>'\n}}",
+        "options": {
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {
+                "property": "resume"
+              }
+            ]
+          },
+          "sendTo": "={{ $json.Contact_Email }}"
+        }
+      },
+      "name": "Gmail: Create Draft With Resume1",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        3904,
+        256
+      ],
+      "retryOnFail": false,
+      "id": "cae496ac-d9c8-4ac7-beb1-fb03a6425806",
+      "webhookId": "082e57af-e428-427f-922a-fe1b2b20ea54",
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nfor (const item of items) { if (!item.json.id) throw new Error('Draft ID missing. Check Gmail output before requeueing this row.'); }\nreturn items;"
+      },
+      "name": "Validate Draft ID1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "id": "6c95d081-7216-4918-ae89-27cf3279ce50",
+      "position": [
+        4128,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.GOOGLE_SHEET_ID }}"
+        },
+        "sheetName": {
+          "__regex": "https:\\/\\/docs\\.google\\.com\\/spreadsheets\\/d\\/[0-9a-zA-Z\\-_]+.*\\#gid=([0-9]+)",
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ \"https://docs.google.com/spreadsheets/d/\" + $env.GOOGLE_SHEET_ID + \"/edit?gid=\" + ($env.GOOGLE_SHEET_GID || \"0\") + \"#gid=\" + ($env.GOOGLE_SHEET_GID || \"0\") }}"
+        },
+        "columns": {
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": true,
+              "display": true,
+              "displayName": "row_number",
+              "id": "row_number",
+              "removed": false,
+              "required": false,
+              "type": "number"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Status",
+              "id": "Status",
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Email_id",
+              "id": "Email_id",
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Email_Thread_ID",
+              "id": "Email_Thread_ID",
+              "removed": false,
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "Email_Thread_ID": "={{ $json.id }}",
+            "Email_id": "={{ $(\"Loop Over Contacts\").item.json.Contact_Email }}",
+            "Status": "QUEUED",
+            "row_number": "={{ $(\"Loop Over Contacts\").item.json.row_number }}"
+          }
+        },
+        "options": {}
+      },
+      "name": "Save Draft ID & Queue1",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        4320,
+        112
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "id": "53f8a2ef-2780-410f-b042-aae1551c6262",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.GOOGLE_SHEET_ID }}"
+        },
+        "sheetName": {
+          "__regex": "https:\\/\\/docs\\.google\\.com\\/spreadsheets\\/d\\/[0-9a-zA-Z\\-_]+.*\\#gid=([0-9]+)",
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ \"https://docs.google.com/spreadsheets/d/\" + $env.GOOGLE_SHEET_ID + \"/edit?gid=\" + ($env.GOOGLE_SHEET_GID || \"0\") + \"#gid=\" + ($env.GOOGLE_SHEET_GID || \"0\") }}"
+        },
+        "columns": {
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": true,
+              "display": true,
+              "displayName": "row_number",
+              "id": "row_number",
+              "removed": false,
+              "required": false,
+              "type": "number"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Status",
+              "id": "Status",
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Followup_Status",
+              "id": "Followup_Status",
+              "removed": false,
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "Followup_Status": "={{ JSON.stringify($json.error ?? $json).slice(0, 200) }}",
+            "Status": "FAILED_DRAFT",
+            "row_number": "={{ $(\"Loop Over Contacts\").item.json.row_number }}"
+          }
+        },
+        "options": {}
+      },
+      "name": "Record Draft Creation Failure1",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        4144,
+        416
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "id": "620a383f-b624-43ac-bac9-932d0107fef3",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $env.GOOGLE_SHEET_ID }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ \"https://docs.google.com/spreadsheets/d/\" + $env.GOOGLE_SHEET_ID + \"/edit?gid=\" + ($env.GOOGLE_SHEET_GID || \"0\") + \"#gid=\" + ($env.GOOGLE_SHEET_GID || \"0\") }}",
+          "__regex": "https:\\/\\/docs\\.google\\.com\\/spreadsheets\\/d\\/[0-9a-zA-Z\\-_]+.*\\#gid=([0-9]+)"
+        },
+        "filtersUI": {
+          "values": []
+        },
+        "options": {}
+      },
+      "name": "Google Sheets: Read Input Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2288,
+        256
+      ],
+      "id": "89979f26-614a-4396-a652-55bf8b415eb8",
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst output = [];\nconst seen = new Set();\n\nconst badPrefixRe = /^(support|help|info|sales|marketing|press|media|legal|privacy|security|billing|abuse|noreply|no-reply|office|admin|hello|contact|connect|connect-uk|enquiries|inquiries|care|customercare|feedback|compliance|investor|investors|pr|grievance|intouch|growth|demo|hi|team|founders|helpdesk|commandcenter|asiapacific|apac|emea|us|uk|aws-sales|careers|jobs|hr|hiring|recruitment|talent|people)@/i;\n\nfor (const [index, item] of items.entries()) {\n  const row = item.json;\n  if (String(row.Status ?? '').trim().toUpperCase() !== 'PENDING') continue;\n  const existingDraft = String(row.Email_Thread_ID ?? row.Draft_ID ?? '').trim();\n  if (existingDraft.startsWith('r')) continue;\n\n  const rawName = String(row.Name ?? '').trim();\n  const company = String(row.Company ?? '').trim() || 'your company';\n  const domain = String(row.Domain ?? '').trim().toLowerCase()\n    .replace(/^https?:\\/\\//, '').replace(/^www\\./, '').split(/[/?#]/)[0];\n\n  // Zero-Guess Policy: require an existing valid email in the sheet\n  const email = String(row['Email _id'] ?? row.Email_id ?? row.Email ?? '').trim().toLowerCase();\n  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) continue;\n  if (badPrefixRe.test(email)) continue;\n  if (seen.has(email)) continue;\n\n  const rowNumber = Number(row.row_number);\n  if (!Number.isInteger(rowNumber) || rowNumber < 2) {\n    throw new Error('Missing row_number for ' + email + '. Read rows with the Google Sheets node before drafting.');\n  }\n  seen.add(email);\n\n  // Clean first-name extraction for natural greeting (never \"Hi <Company> Hiring Team\")\n  const isGenericName = !rawName || /^(engineering leader|hiring team|team|recruitment|hr|careers)$/i.test(rawName);\n  let firstName = '';\n  if (!isGenericName) {\n    firstName = rawName.split(/\\s+/)[0].replace(/[^a-zA-Z-]/g, '');\n  } else {\n    const localPart = email.split('@')[0].split(/[._-]/)[0].replace(/[^a-zA-Z]/g, '');\n    if (localPart.length >= 3 && localPart.length <= 12) {\n      firstName = localPart.charAt(0).toUpperCase() + localPart.slice(1).toLowerCase();\n    }\n  }\n  const greetingName = firstName\n    ? (firstName.charAt(0).toUpperCase() + firstName.slice(1))\n    : 'there';\n\n  output.push({\n    json: {\n      ...row,\n      row_number: rowNumber,\n      Contact_Name: greetingName,\n      Contact_Email: email,\n      Company_Name: company,\n      Domain_Name: domain\n    },\n    pairedItem: { item: index }\n  });\n}\nreturn output;"
+      },
+      "name": "Format Email & Process Fallback",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2528,
+        256
+      ],
+      "id": "dad183d6-6271-4cd9-b798-3dd797bbb915"
+    },
+    {
+      "parameters": {
+        "jsCode": "const fs = require('fs');\n\nconst items = $input.all();\nif (!items.length) return [];\n\nconst configPath = $env.OUTREACH_CONFIG_PATH || '/data/config/outreach.json';\nconst resumePath = $env.RESUME_FILE_PATH || '/data/config/resume.pdf';\n\nlet resumeFileName = 'Resume.pdf';\ntry {\n  const cfg = JSON.parse(fs.readFileSync(configPath, 'utf8'));\n  if (cfg.resumeFileName) resumeFileName = String(cfg.resumeFileName);\n} catch {}\n\nconst resumeBuffer = fs.readFileSync(resumePath);\nconst resume = await this.helpers.prepareBinaryData(\n  resumeBuffer,\n  resumeFileName,\n  'application/pdf'\n);\n\nreturn items.map((item, index) => {\n  const row = item.json;\n  const rawJobId = String(row.Job_ID ?? '').trim();\n  const jobId = /^(null|undefined)$/i.test(rawJobId) ? '' : rawJobId;\n  return {\n    json: { ...row, Job_ID: jobId },\n    binary: { ...(item.binary ?? {}), resume },\n    pairedItem: { item: index }\n  };\n});"
+      },
+      "name": "Build Dynamic Email & Attach Resume",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2752,
+        256
+      ],
+      "id": "590f02ec-500b-4f07-b7be-a716d76dc9b6"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "name": "Loop Over Contacts",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        3216,
+        256
+      ],
+      "id": "9d0bde89-219b-4703-9385-984e5aa1ce56"
+    },
+    {
+      "parameters": {},
+      "id": "84cfe3c5-5eca-4c40-aef2-6ea15e7db4b4",
+      "name": "When I Click Execute Workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "formDescription": "Drop an Apollo CSV export or enter target domains for Hunter.io (max 2 verified engineering/leadership contacts per company, zero guessed emails).",
+        "formFields": {
+          "values": [
+            {
+              "acceptFileTypes": ".csv",
+              "fieldLabel": "Apollo CSV File",
+              "fieldName": "apollo_csv",
+              "fieldType": "file",
+              "multipleFiles": false
+            },
+            {
+              "fieldLabel": "Hunter.io Target Domains (comma-separated)",
+              "fieldName": "hunter_domains",
+              "placeholder": "e.g. razorpay.com, postman.com"
+            }
+          ]
+        },
+        "formTitle": "Job Cold Outreach â€” Lead Intake (Zero-Guess)",
+        "options": {
+          "appendAttribution": false,
+          "path": "lead-intake"
+        }
+      },
+      "id": "6205b6f5-3e73-4738-a4d8-7060f37cb6d9",
+      "name": "Lead Intake Form (CSV / Hunter / Serper)",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        368
+      ],
+      "webhookId": "cd83b0db-e0d9-455f-9884-f442820153cf"
+    },
+    {
+      "parameters": {
+        "binaryPropertyName": "apollo_csv",
+        "options": {
+          "relaxQuotes": true,
+          "headerRow": true
+        }
+      },
+      "id": "acebcd37-afad-4de7-8c6d-8a0f0163e6fd",
+      "name": "Extract Apollo CSV",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        256,
+        256
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const cleanDomain = (val) =>\n  String(val ?? '')\n    .trim()\n    .toLowerCase()\n    .replace(/^https?:\\/\\//, '')\n    .replace(/^www\\./, '')\n    .split(/[/?#]/)[0];\n\n// Skip any domain already in the Master Sheet so we never waste the 50 Hunter credits\nconst existingDomains = new Set();\ntry {\n  for (const item of $(\"Google Sheets: Read Existing Master Sheet\").all()) {\n    const r = item.json ?? {};\n    const email = String(r.Email_id ?? r['Email _id'] ?? r.Email ?? '').trim().toLowerCase();\n    const dom = cleanDomain(r.Domain) || (email.includes('@') ? email.split('@')[1] : '');\n    if (dom) existingDomains.add(dom);\n  }\n} catch {}\n\nlet raw = '';\ntry {\n  raw = $(\"Lead Intake Form (CSV / Hunter / Serper)\").first()?.json?.hunter_domains ?? '';\n} catch {}\n\nconst uniqueDomains = [...new Set(\n  String(raw)\n    .split(/[\\n,;]+/)\n    .map(cleanDomain)\n    .filter(Boolean)\n)];\n\nconst domainsToQuery = uniqueDomains.filter((d) => !existingDomains.has(d));\nif (!domainsToQuery.length) return [{ json: { _skipHunter: true, domain: '' } }];\nreturn domainsToQuery.map((domain) => ({ json: { domain } }));"
+      },
+      "id": "e1d5454d-7f0a-49bc-a637-4ddccc6006c1",
+      "name": "Prepare Hunter Domains",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        704,
+        256
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.GOOGLE_SHEET_ID }}"
+        },
+        "sheetName": {
+          "__regex": "https:\\/\\/docs\\.google\\.com\\/spreadsheets\\/d\\/[0-9a-zA-Z\\-_]+.*\\#gid=([0-9]+)",
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ \"https://docs.google.com/spreadsheets/d/\" + $env.GOOGLE_SHEET_ID + \"/edit?gid=\" + ($env.GOOGLE_SHEET_GID || \"0\") + \"#gid=\" + ($env.GOOGLE_SHEET_GID || \"0\") }}"
+        },
+        "filtersUI": {
+          "values": []
+        },
+        "options": {}
+      },
+      "id": "fb3b7034-e136-413a-9807-d885bb891684",
+      "name": "Google Sheets: Read Existing Master Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        480,
+        256
+      ],
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const cleanDomain = (val) =>\n  String(val ?? '')\n    .trim()\n    .toLowerCase()\n    .replace(/^https?:\\/\\//, '')\n    .replace(/^www\\./, '')\n    .split(/[/?#]/)[0];\n\nconst BLOCKED_LOCAL_PARTS = new Set([\n  'info', 'contact', 'connect', 'connect-uk', 'intouch', 'support', 'help',\n  'sales', 'aws-sales', 'marketing', 'press', 'media', 'admin', 'billing',\n  'noreply', 'no-reply', 'hello', 'hi', 'office', 'enquiries', 'enquiry',\n  'feedback', 'legal', 'privacy', 'security', 'compliance', 'commandcenter',\n  'asiapacific', 'apac', 'emea', 'us', 'uk', 'grievance', 'growth', 'demo',\n  'team', 'founders', 'helpdesk', 'careers', 'career', 'jobs', 'job',\n  'recruitment', 'recruiting', 'hr', 'talent', 'hiring', 'people'\n]);\n\nconst BAD_DEPTS = new Set([\n  'sales', 'support', 'finance & accounting', 'finance', 'marketing',\n  'legal', 'communication', 'health', 'administrative', 'education', 'design'\n]);\n\nconst BAD_POS_RE = /\\b(sales|marketing|account executive|business development|bdm|customer success|support|finance|accountant|legal|counsel|public relations|brand|content|social media|copywriter)\\b/i;\n\nconst isBlockedGeneric = (email) => {\n  const local = String(email).split('@')[0]?.toLowerCase() ?? '';\n  if (BLOCKED_LOCAL_PARTS.has(local)) return true;\n  if (/^(sales|support|info|contact|connect|marketing|billing|noreply)[-_.]/.test(local)) return true;\n  return false;\n};\n\nconst classifyAndScore = (c) => {\n  let score = Number(c.confidence || 80);\n  const dept = String(c.department || '').toLowerCase();\n  const pos = String(c.title || '');\n  const sen = String(c.seniority || '').toLowerCase();\n  const t = `${pos} ${dept} ${sen}`.toLowerCase();\n\n  let roleTag = 'ENG_GENERAL';\n  if (/\\b(cto|chief technology|vp engineering|vp of engineering|head of engineering|director of engineering|co-founder|cofounder|founder|ceo|chief executive)\\b/.test(t) || dept === 'executive') {\n    score += 100;\n    roleTag = 'EXEC:' + (pos || dept || 'Leader');\n  } else if (/\\b(engineering manager|eng manager|tech lead|technical lead|architect|principal|staff|sde|software|backend|fullstack|full-stack|devops|platform|data engineer|ai engineer|ml engineer|developer|head of software)\\b/.test(t) || dept === 'it') {\n    score += 80;\n    roleTag = 'ENG:' + (pos || 'Engineering');\n  } else if (['management', 'product', 'research', 'operations'].includes(dept)) {\n    score += 50;\n    roleTag = 'MGMT:' + (pos || dept);\n  } else if (dept === 'hr' || /\\b(recruit|talent|hr|people|hiring)\\b/.test(t)) {\n    score += 40;\n    roleTag = 'HR:' + (pos || 'Talent');\n  } else {\n    score += 20;\n    roleTag = 'VERIFIED:' + (pos || 'Contact');\n  }\n  if (c.hasRealName) score += 15;\n  return { score, roleTag: roleTag.slice(0, 80) };\n};\n\nconst MAX_PER_COMPANY = 2;\nconst seenEmails = new Set();\nconst seenPersonCompany = new Set();\nconst companyCounts = new Map();\n\nconst getCompanyKey = (company, domain) =>\n  cleanDomain(domain) || String(company ?? '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');\n\ntry {\n  for (const item of $(\"Google Sheets: Read Existing Master Sheet\").all()) {\n    const r = item.json ?? {};\n    const existingEmail = String(r.Email_id ?? r['Email _id'] ?? r.Email ?? '').trim().toLowerCase();\n    if (!existingEmail) continue;\n    seenEmails.add(existingEmail);\n    const existingName = String(r.Name ?? '').trim();\n    const existingDomain = cleanDomain(r.Domain);\n    const status = String(r.Status ?? '').trim().toUpperCase();\n    const cKey = getCompanyKey(r.Company, existingDomain || existingEmail.split('@')[1]);\n    if (cKey && ['PENDING', 'QUEUED', 'SENT', 'DRAFTING'].includes(status)) {\n      companyCounts.set(cKey, (companyCounts.get(cKey) ?? 0) + 1);\n    }\n    if (existingName && !/^(hiring team|engineering leader|team)$/i.test(existingName)) {\n      seenPersonCompany.add(`${existingName.toLowerCase()}::${cKey}`);\n    }\n  }\n} catch {}\n\nconst candidates = [];\n\n// 1. Apollo CSV rows (ONLY real emails â€” no guessing!)\ntry {\n  for (const item of $(\"Extract Apollo CSV\").all()) {\n    const r = item.json ?? {};\n    if ('apollo_csv' in r && 'hunter_domains' in r && !r.Email && !r['First Name'] && !r.Name) continue;\n    const firstName = String(r['First Name'] ?? r.first_name ?? '').trim();\n    const lastName = String(r['Last Name'] ?? r.last_name ?? '').trim();\n    const name = String(r.Name ?? r.name ?? [firstName, lastName].filter(Boolean).join(' ')).trim();\n    const company = String(r.Company ?? r['Company Name for Emails'] ?? r.organization_name ?? '').trim();\n    const email = String(r.Email_id ?? r['Email _id'] ?? r.Email ?? r.email ?? '').trim().toLowerCase();\n    if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) continue;\n    const domain = cleanDomain(r.Domain ?? r.Website ?? r['Company Website'] ?? r.domain ?? '') || email.split('@')[1];\n    const title = String(r.col_4 ?? r.Title ?? r.title ?? '').trim();\n    const dept = String(r.Department ?? r.department ?? '').trim().toLowerCase();\n    if (BAD_DEPTS.has(dept) || BAD_POS_RE.test(title)) continue;\n    candidates.push({\n      company: company || domain.split('.')[0],\n      name: name || '',\n      email,\n      domain,\n      title,\n      department: dept,\n      seniority: String(r.Seniority ?? r.seniority ?? '').trim(),\n      confidence: 90,\n      hasRealName: Boolean(name),\n      source: 'apollo_csv'\n    });\n  }\n} catch {}\n\n// 2. Hunter.io Domain Search results (ONLY verified personal emails >= 75 confidence, non-sales/support)\ntry {\n  for (const item of $(\"Hunter: Domain Search\").all()) {\n    const d = item.json?.data ?? item.json ?? {};\n    const org = String(d.organization ?? d.company ?? '').trim();\n    const dom = cleanDomain(d.domain ?? '');\n    const entries = Array.isArray(d.emails) ? d.emails : [];\n    for (const e of entries) {\n      const email = String(e.value ?? e.email ?? '').trim().toLowerCase();\n      if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) continue;\n      const conf = Number(e.confidence ?? 0);\n      const eType = String(e.type ?? '').toLowerCase();\n      const verStatus = String(e.verification?.status ?? '').toLowerCase();\n      const dept = String(e.department ?? '').toLowerCase();\n      const pos = String(e.position ?? '').trim();\n      if (conf < 75 || eType === 'generic' || verStatus === 'invalid') continue;\n      if (BAD_DEPTS.has(dept) || BAD_POS_RE.test(pos)) continue;\n      const fullName = [e.first_name, e.last_name].filter(Boolean).join(' ').trim();\n      candidates.push({\n        company: org || dom.split('.')[0],\n        name: fullName,\n        email,\n        domain: dom || email.split('@')[1],\n        title: pos,\n        department: dept,\n        seniority: String(e.seniority ?? '').trim(),\n        confidence: conf,\n        hasRealName: Boolean(fullName),\n        source: 'hunter'\n      });\n    }\n  }\n} catch {}\n\nconst scored = candidates.map((c) => {\n  const { score, roleTag } = classifyAndScore(c);\n  return { ...c, score, roleTag };\n});\n\nscored.sort((a, b) => b.score - a.score);\n\nconst out = [];\nfor (const c of scored) {\n  const email = c.email.toLowerCase();\n  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) continue;\n  if (isBlockedGeneric(email)) continue;\n  if (seenEmails.has(email)) continue;\n\n  const domain = cleanDomain(c.domain) || email.split('@')[1];\n  const cKey = getCompanyKey(c.company, domain);\n  const currentCount = companyCounts.get(cKey) ?? 0;\n  if (currentCount >= MAX_PER_COMPANY) continue;\n\n  const personKey = `${c.name.toLowerCase()}::${cKey}`;\n  if (c.hasRealName && seenPersonCompany.has(personKey)) continue;\n\n  seenEmails.add(email);\n  if (c.hasRealName) seenPersonCompany.add(personKey);\n  companyCounts.set(cKey, currentCount + 1);\n\n  out.push({\n    json: {\n      Company: c.company || domain.split('.')[0],\n      Name: c.name || '',\n      Email_id: email,\n      Status: 'PENDING',\n      Domain: domain,\n      Email_Thread_ID: '',\n      Followup_Status: c.roleTag\n    }\n  });\n}\n\nif (!out.length) {\n  return [{ json: { _skipAppend: true, Email_id: '' } }];\n}\nreturn out;"
+      },
+      "id": "7badcec9-40e5-4586-935e-0740357ca06a",
+      "name": "Parse, Merge & Deduplicate All 3 Sources",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1600,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "has-email",
+              "leftValue": "={{ $json.Email_id }}",
+              "operator": {
+                "operation": "notEmpty",
+                "singleValue": true,
+                "type": "string"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          }
+        },
+        "options": {}
+      },
+      "id": "5941d32e-c27c-403a-b426-caeca95a0213",
+      "name": "If New Unique Leads Found",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1824,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "columns": {
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Company",
+              "id": "Company",
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Name",
+              "id": "Name",
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Email_id",
+              "id": "Email_id",
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Status",
+              "id": "Status",
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Domain",
+              "id": "Domain",
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Email_Thread_ID",
+              "id": "Email_Thread_ID",
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Followup_Status",
+              "id": "Followup_Status",
+              "removed": false,
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "Company": "={{ $json.Company }}",
+            "Domain": "={{ $json.Domain }}",
+            "Email_Thread_ID": "={{ $json.Email_Thread_ID }}",
+            "Email_id": "={{ $json.Email_id }}",
+            "Followup_Status": "={{ $json.Followup_Status }}",
+            "Name": "={{ $json.Name }}",
+            "Status": "={{ $json.Status }}"
+          }
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.GOOGLE_SHEET_ID }}"
+        },
+        "operation": "append",
+        "options": {},
+        "sheetName": {
+          "__regex": "https:\\/\\/docs\\.google\\.com\\/spreadsheets\\/d\\/[0-9a-zA-Z\\-_]+.*\\#gid=([0-9]+)",
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ \"https://docs.google.com/spreadsheets/d/\" + $env.GOOGLE_SHEET_ID + \"/edit?gid=\" + ($env.GOOGLE_SHEET_GID || \"0\") + \"#gid=\" + ($env.GOOGLE_SHEET_GID || \"0\") }}"
+        }
+      },
+      "id": "600eb6c9-c5e4-4f8c-8535-d2e04884d2aa",
+      "name": "Google Sheets: Append Unique Leads to Master Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2048,
+        144
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1500
+            }
+          }
+        },
+        "queryParameters": {
+          "parameters": [
+            {
+              "value": "={{ $json.domain }}",
+              "name": "domain"
+            },
+            {
+              "value": "={{ $env.HUNTER_API_KEY }}",
+              "name": "api_key"
+            },
+            {
+              "value": "personal",
+              "name": "type"
+            },
+            {
+              "value": "it,executive",
+              "name": "department"
+            },
+            {
+              "value": "5",
+              "name": "limit"
+            }
+          ]
+        },
+        "sendQuery": true,
+        "url": "https://api.hunter.io/v2/domain-search"
+      },
+      "id": "05ea698b-fa04-4ab8-9776-17027d805938",
+      "name": "Hunter: Domain Search",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        928,
+        256
+      ],
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "compose-sde1-email-body",
+      "name": "Compose SDE-1 Email Subject & Body",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2976,
+        256
+      ],
+      "parameters": {
+        "jsCode": "const fs = require('fs');\n\nconst configPath = $env.OUTREACH_CONFIG_PATH || '/data/config/outreach.json';\nconst cfg = JSON.parse(fs.readFileSync(configPath, 'utf8'));\n\nconst render = (tpl, vars) =>\n  String(tpl ?? '').replace(/\\{\\{(\\w+)\\}\\}/g, (_, k) => String(vars[k] ?? ''));\n\nconst items = $input.all();\nreturn items.map((item, index) => {\n  const row = item.json;\n  const vars = {\n    name: row.Contact_Name || 'there',\n    company: row.Company_Name || 'your company',\n    jobId: row.Job_ID || '',\n    senderFirstName: cfg.senderFirstName || '',\n    senderFullName: cfg.senderFullName || '',\n    senderRole: cfg.senderRole || '',\n    portfolioUrl: cfg.portfolioUrl || '',\n    phone: cfg.phone || ''\n  };\n\n  const subject = render(cfg.subjectTemplate, vars);\n  const body = render(cfg.bodyTemplate, vars);\n\n  return {\n    json: {\n      ...row,\n      Email_Subject: subject,\n      Email_Body: body\n    },\n    binary: item.binary,\n    pairedItem: { item: index }\n  };\n});"
+      }
+    },
+    {
+      "id": "has-apollo-csv-file",
+      "name": "Has Apollo CSV File?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        160,
+        256
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "has-csv-bin",
+              "leftValue": "={{ Boolean($binary && $binary.apollo_csv) }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          }
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "has-hunter-domains-to-query",
+      "name": "Has Hunter Domains to Query?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        256
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "has-domain-val",
+              "leftValue": "={{ $json.domain }}",
+              "operator": {
+                "operation": "notEmpty",
+                "singleValue": true,
+                "type": "string"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          }
+        },
+        "options": {}
+      }
+    }
+  ],
+  "nodeGroups": [
+    {
+      "id": "f7b89ce9-ccc3-482a-9a1d-73ba10ab1e6c",
+      "name": "1. Zero-Guess Lead Ingestion & Deduplication",
+      "nodeNames": [
+        "Has Apollo CSV File?",
+        "Extract Apollo CSV",
+        "Google Sheets: Read Existing Master Sheet",
+        "Prepare Hunter Domains",
+        "Has Hunter Domains to Query?",
+        "Hunter: Domain Search",
+        "Parse, Merge & Deduplicate All 3 Sources",
+        "If New Unique Leads Found"
+      ],
+      "description": "Reads Master Sheet first to skip existing domains, then ingests Apollo CSV & Hunter.io personal emails (max 3/company, zero guessed)."
+    },
+    {
+      "id": "4aaea02d-5e1d-443f-9e0c-3d046ab0c2b8",
+      "name": "2. Format SDE-1 Email & Attach Resume PDF",
+      "nodeNames": [
+        "Google Sheets: Read Input Sheet",
+        "Format Email & Process Fallback",
+        "Build Dynamic Email & Attach Resume",
+        "Compose SDE-1 Email Subject & Body"
+      ],
+      "description": "Reads PENDING rows, attaches the resume PDF, and formats the SDE-1 cold outreach email (1 link max)."
+    },
+    {
+      "id": "dbb5a1a2-91b0-4255-a53a-b43d1f4b4776",
+      "name": "3. Create Gmail Drafts & Update Sheet Queue",
+      "nodeNames": [
+        "Loop Over Contacts",
+        "Claim Row Before Draft Creation1",
+        "Restore Contact & Resume1",
+        "Gmail: Create Draft With Resume1",
+        "Validate Draft ID1",
+        "Save Draft ID & Queue1",
+        "Record Draft Creation Failure1"
+      ],
+      "description": "Loops over PENDING contacts, creates Gmail drafts with the resume attached, and saves the Draft ID as QUEUED."
+    }
+  ],
+  "activeVersion": null,
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp",
+    "templateCredsSetupCompleted": true
+  }
+}

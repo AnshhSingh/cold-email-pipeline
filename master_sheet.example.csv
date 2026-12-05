@@ -1,0 +1,4 @@
+Company,Name,Email_id,Status,Domain,Email_Thread_ID,Followup_Status
+Acme Corp,Jane Smith,jane.smith@acme.example,PENDING,acme.example,,EXEC:CTO
+Globex Inc,John Doe,john.doe@globex.example,QUEUED,globex.example,r-1234567890123456789,ENG:Engineering Manager
+Initech,Sara Lee,sara.lee@initech.example,SENT,initech.example,18f123456789abcd,SENT_2026-01-15
