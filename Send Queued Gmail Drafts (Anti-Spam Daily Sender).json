@@ -1,14 +1,14 @@
 {
   "id": "51EJGxsA4r4RuuYs",
   "name": "Send Queued Gmail Drafts (Anti-Spam Daily Sender)",
-  "active": false,
+  "active": true,
   "isArchived": false,
-  "versionId": "cf1f483c-67a9-417f-9e1e-3889448a712f",
-  "activeVersionId": null,
-  "triggerCount": 0,
-  "nodeCount": 12,
+  "versionId": "0795bfb1-2a34-4070-9e3b-a4a2ab3d4668",
+  "activeVersionId": "28f63a94-be3a-400d-9a7a-f0ef8aa39d39",
+  "triggerCount": 1,
+  "nodeCount": 15,
   "createdAt": "2026-11-15T12:58:18.517Z",
-  "updatedAt": "2026-11-15T14:57:24.380Z",
+  "updatedAt": "2026-12-14T04:11:08.795Z",
   "settings": {
     "executionOrder": "v1",
     "availableInMCP": true,
@@ -57,39 +57,6 @@
         [
           {
             "node": "Anti-Spam Configuration (Batch Size = 25)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Daily Weekday Schedule (10:15 AM IST)": {
-      "main": [
-        [
-          {
-            "node": "Anti-Spam Configuration (Batch Size = 25)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Anti-Spam Configuration (Batch Size = 25)": {
-      "main": [
-        [
-          {
-            "node": "Google Sheets: Read Master Sheet",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Google Sheets: Read Master Sheet": {
-      "main": [
-        [
-          {
-            "node": "Select Safe Batch & Assign 31-40s Random Delays",
             "type": "main",
             "index": 0
           }
@@ -159,18 +126,91 @@
         ]
       ]
     },
-    "Google Sheets: Mark Missing Draft": {
+    "Wait: Random 31-40s Anti-Spam Delay": {
       "main": [
         [
           {
-            "node": "Wait: Random 31-40s Anti-Spam Delay",
+            "node": "Loop Over Drafts to Send",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Wait: Random 31-40s Anti-Spam Delay": {
+    "Anti-Spam Configuration (Batch Size = 25)": {
+      "main": [
+        [
+          {
+            "node": "Gmail API: List Live Drafts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail API: List Live Drafts": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets: Read Master Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets: Read Master Sheet": {
+      "main": [
+        [
+          {
+            "node": "Sync Already-Sent Drafts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sync Already-Sent Drafts": {
+      "main": [
+        [
+          {
+            "node": "If Unavailable Drafts Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Unavailable Drafts Found": {
+      "main": [
+        [
+          {
+            "node": "Sheets API: Mark Unavailable Drafts as SENT",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Select Safe Batch & Assign 31-40s Random Delays",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets API: Mark Unavailable Drafts as SENT": {
+      "main": [
+        [
+          {
+            "node": "Select Safe Batch & Assign 31-40s Random Delays",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets: Mark Missing Draft": {
       "main": [
         [
           {
@@ -190,13 +230,13 @@
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        0,
+        -16,
         144
       ]
     },
     {
       "parameters": {
-        "jsCode": "// ============================================================================\n// ANTI-SPAM CONFIGURATION\n// Defaults are read from .env (with safe fallbacks) and can be overridden via Form\n// ============================================================================\nconst DEFAULT_EMAILS_TO_SEND = Number($env.DEFAULT_EMAILS_TO_SEND) || 25;\nconst DEFAULT_MAX_PER_COMPANY_PER_RUN = Number($env.DEFAULT_MAX_PER_COMPANY_PER_RUN) || 1;\nconst MAX_LIFETIME_PER_COMPANY = Number($env.MAX_LIFETIME_PER_COMPANY) || 2;\nconst MIN_DAYS_BETWEEN_SAME_COMPANY = Number($env.MIN_DAYS_BETWEEN_SAME_COMPANY) || 3;\nconst MIN_DELAY_SECONDS = Number($env.MIN_DELAY_SECONDS) || 31;\nconst MAX_DELAY_SECONDS = Number($env.MAX_DELAY_SECONDS) || 40;\nconst OUTREACH_TIMEZONE = $env.OUTREACH_TIMEZONE || 'Asia/Kolkata';\n\nconst input = $input.first()?.json ?? {};\nconst rawLimit = Number(\n  input['Number of Draft Emails to Send'] ??\n  input.emailsToSend ??\n  DEFAULT_EMAILS_TO_SEND\n);\nconst rawPerCompany = Number(\n  input['Max Emails Per Company Domain in This Run'] ??\n  input.maxPerCompanyPerRun ??\n  DEFAULT_MAX_PER_COMPANY_PER_RUN\n);\n\n// Clamp batch size between 1 and 50 to protect personal Gmail reputation\nconst emailsToSend = Number.isFinite(rawLimit) && rawLimit >= 1\n  ? Math.min(Math.floor(rawLimit), 50)\n  : DEFAULT_EMAILS_TO_SEND;\n\nconst maxPerCompanyPerRun = Number.isFinite(rawPerCompany) && rawPerCompany >= 1\n  ? Math.min(Math.floor(rawPerCompany), 2)\n  : DEFAULT_MAX_PER_COMPANY_PER_RUN;\n\nreturn [{\n  json: {\n    emailsToSend,\n    maxPerCompanyPerRun,\n    maxLifetimePerCompany: MAX_LIFETIME_PER_COMPANY,\n    minDaysBetweenSameCompany: MIN_DAYS_BETWEEN_SAME_COMPANY,\n    minDelaySeconds: MIN_DELAY_SECONDS,\n    maxDelaySeconds: MAX_DELAY_SECONDS,\n    todayIst: $now.setZone(OUTREACH_TIMEZONE).toFormat('yyyy-MM-dd')\n  }\n}];"
+        "jsCode": "// ============================================================================\n// ANTI-SPAM CONFIGURATION\n// Change DEFAULT_EMAILS_TO_SEND below if running manually without the Form\n// ============================================================================\nconst DEFAULT_EMAILS_TO_SEND = 25;\nconst DEFAULT_MAX_PER_COMPANY_PER_RUN = 1;\nconst MAX_LIFETIME_PER_COMPANY = 2;\nconst MIN_DAYS_BETWEEN_SAME_COMPANY = 3;\nconst MIN_DELAY_SECONDS = 31;\nconst MAX_DELAY_SECONDS = 40;\n\nconst input = $input.first()?.json ?? {};\nconst rawLimit = Number(\n  input['Number of Draft Emails to Send'] ??\n  input.emailsToSend ??\n  DEFAULT_EMAILS_TO_SEND\n);\nconst rawPerCompany = Number(\n  input['Max Emails Per Company Domain in This Run'] ??\n  input.maxPerCompanyPerRun ??\n  DEFAULT_MAX_PER_COMPANY_PER_RUN\n);\n\n// Clamp batch size between 1 and 50 to protect personal Gmail reputation\nconst emailsToSend = Number.isFinite(rawLimit) && rawLimit >= 1\n  ? Math.min(Math.floor(rawLimit), 50)\n  : DEFAULT_EMAILS_TO_SEND;\n\nconst maxPerCompanyPerRun = Number.isFinite(rawPerCompany) && rawPerCompany >= 1\n  ? Math.min(Math.floor(rawPerCompany), 2)\n  : DEFAULT_MAX_PER_COMPANY_PER_RUN;\n\nreturn [{\n  json: {\n    emailsToSend,\n    maxPerCompanyPerRun,\n    maxLifetimePerCompany: MAX_LIFETIME_PER_COMPANY,\n    minDaysBetweenSameCompany: MIN_DAYS_BETWEEN_SAME_COMPANY,\n    minDelaySeconds: MIN_DELAY_SECONDS,\n    maxDelaySeconds: MAX_DELAY_SECONDS,\n    todayIst: $now.setZone('Asia/Kolkata').toFormat('yyyy-MM-dd')\n  }\n}];"
       },
       "id": "4a0a0241-7746-449e-a6b9-b9c2bd9dbea7",
       "name": "Anti-Spam Configuration (Batch Size = 25)",
@@ -204,13 +244,13 @@
       "typeVersion": 2,
       "position": [
         288,
-        336
+        320
       ]
     },
     {
       "parameters": {
         "formTitle": "Send Queued Cold Outreach Drafts (Anti-Spam)",
-        "formDescription": "Safely send queued Gmail drafts with anti-spam protection (31â€“40s random delay between emails, max 1 email per company domain per day, and bounce/trap filtering).",
+        "formDescription": "Safely send queued Gmail drafts with anti-spam protection (31–40s random delay between emails, max 1 email per company domain per day, and bounce/trap filtering).",
         "formFields": {
           "values": [
             {
@@ -236,30 +276,10 @@
       "type": "n8n-nodes-base.formTrigger",
       "typeVersion": 2.6,
       "position": [
-        0,
-        336
+        -16,
+        320
       ],
       "webhookId": "d0c59a9f-a0e9-44bb-aeae-cd0f52516359"
-    },
-    {
-      "parameters": {
-        "rule": {
-          "interval": [
-            {
-              "cronExpression": "15 10 * * 1-5",
-              "field": "cronExpression"
-            }
-          ]
-        }
-      },
-      "id": "a1be7ec2-8910-4594-87c8-767c7a234379",
-      "name": "Daily Weekday Schedule (10:15 AM IST)",
-      "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.2,
-      "position": [
-        0,
-        544
-      ]
     },
     {
       "parameters": {
@@ -282,25 +302,25 @@
       "typeVersion": 4.5,
       "position": [
         528,
-        336
+        320
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "id": "y4FO5YiQIwAgg8of",
           "name": "Google Sheets account"
         }
       }
     },
     {
       "parameters": {
-        "jsCode": "const config = $('Anti-Spam Configuration (Batch Size = 25)').first().json;\nconst emailsToSend = Number(config.emailsToSend) || 25;\nconst maxPerCompanyPerRun = Number(config.maxPerCompanyPerRun) || 1;\nconst maxLifetimePerCompany = Number(config.maxLifetimePerCompany) || 3;\nconst minDaysBetweenSameCompany = Number(config.minDaysBetweenSameCompany) || 3;\nconst minDelay = Number(config.minDelaySeconds) || 31;\nconst maxDelay = Number(config.maxDelaySeconds) || 40;\nconst todayStr = String(config.todayIst || $now.setZone('Asia/Kolkata').toFormat('yyyy-MM-dd'));\nconst todayTag = 'SENT_' + todayStr;\nconst todayMs = Date.parse(todayStr + 'T00:00:00Z');\n\nconst rows = $input.all().map(i => i.json);\n\n// 1. Anti-bounce & spam-trap filters (hard bounces > 2% trigger Gmail spam flags)\nconst badPrefixRe = /^(support|help|info|sales|marketing|press|media|legal|privacy|security|billing|abuse|noreply|no-reply|office|admin|hello|contact|connect|connect-uk|enquiries|inquiries|care|customercare|feedback|compliance|investor|investors|pr|grievance|intouch|growth|demo|hi|team|founders|helpdesk|commandcenter|asiapacific|apac|emea|us|uk|aws-sales|careers|jobs|hr|hiring|recruitment|talent|people)@/i;\nconst badNameRe = /(\\d|[|/\\u00b7'()]|\\b(speakers?|funding|acquisitions?|overview|reviews?|salaries|executives?|board|directors?|leadership|jobs?|careers?|post|coverage|agenda|insiders?|talks?|technology|credit|payments|archives|spotlight|confluence|emergence|business head|native|speak|hysta)\\b)/i;\nconst genericNameRe = /^(engineering leader|hiring team|.*hiring team|.*team|team|recruitment|hr|careers)$/i;\nconst blockedDomains = new Set(['people.com', 'chiefinformation.com', 'i3investor.com', 'jobrapidocom.com', 'salesforce.com']);\n\nconst cleanDomain = (val) =>\n  String(val ?? '').trim().toLowerCase()\n    .replace(/^https?:\\/\\//, '').replace(/^www\\./, '').split(/[/?#]/)[0];\n\n// Track lifetime sends per domain, most recent send date per domain, and people already emailed\nconst domainLifetimeSent = new Map();\nconst domainLastSentMs = new Map();\nconst domainCountsThisRun = new Map();\nconst sentPeople = new Set();\n\nfor (const row of rows) {\n  const status = String(row.Status ?? '').trim().toUpperCase();\n  const followup = String(row.Followup_Status ?? '').trim();\n  const email = String(row['Email _id'] ?? row.Email_id ?? '').trim().toLowerCase();\n  const dom = cleanDomain(row.Domain) || (email.includes('@') ? email.split('@')[1] : '') || String(row.Company ?? '').trim().toLowerCase();\n  const name = String(row.Name ?? '').trim().toLowerCase();\n\n  if (status === 'SENT') {\n    if (dom) {\n      domainLifetimeSent.set(dom, (domainLifetimeSent.get(dom) || 0) + 1);\n      const m = followup.match(/SENT_(\\d{4}-\\d{2}-\\d{2})/);\n      if (m) {\n        const sentMs = Date.parse(m[1] + 'T00:00:00Z');\n        if (Number.isFinite(sentMs)) {\n          const prev = domainLastSentMs.get(dom) || 0;\n          if (sentMs > prev) domainLastSentMs.set(dom, sentMs);\n        }\n      }\n      if (followup === todayTag) {\n        domainCountsThisRun.set(dom, (domainCountsThisRun.get(dom) || 0) + 1);\n      }\n    }\n    if (name && !genericNameRe.test(name) && dom) {\n      sentPeople.add(`${name}::${dom}`);\n    }\n  }\n}\n\n// 2. Collect eligible QUEUED rows with valid Draft IDs\nconst candidates = [];\nconst seenEmails = new Set();\n\nfor (const row of rows) {\n  const status = String(row.Status ?? '').trim().toUpperCase();\n  const draftId = String(row.Email_Thread_ID ?? '').trim();\n  if (status !== 'QUEUED' || !draftId || !draftId.startsWith('r')) continue;\n\n  const email = String(row['Email _id'] ?? row.Email_id ?? '').trim().toLowerCase();\n  const name = String(row.Name ?? '').trim();\n  const company = String(row.Company ?? '').trim();\n  const domain = cleanDomain(row.Domain) || (email.includes('@') ? email.split('@')[1] : '');\n  const followup = String(row.Followup_Status ?? '').trim();\n\n  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) continue;\n  if (email.includes('..') || email.includes('.@')) continue;\n  if (badPrefixRe.test(email)) continue;\n  if (blockedDomains.has(domain)) continue;\n\n  const isGeneric = genericNameRe.test(name);\n  if (!isGeneric) {\n    if (badNameRe.test(name)) continue;\n    if (name.toLowerCase() === company.toLowerCase()) continue;\n  }\n\n  const rowNumber = Number(row.row_number);\n  if (!Number.isInteger(rowNumber) || rowNumber < 2) continue;\n\n  // Role priority score from Followup_Status tag set during cleanup/intake\n  let rolePriority = 50;\n  if (followup.startsWith('EXEC:')) rolePriority = 100;\n  else if (followup.startsWith('ENG:')) rolePriority = 90;\n  else if (followup.startsWith('MGMT:')) rolePriority = 70;\n  else if (followup.startsWith('HR:')) rolePriority = 60;\n\n  candidates.push({\n    ...row,\n    row_number: rowNumber,\n    Draft_ID: draftId,\n    Clean_Email: email,\n    Clean_Domain: domain || company.toLowerCase(),\n    Is_Generic_Name: isGeneric,\n    Role_Priority: rolePriority,\n    Lifetime_Sent_Count: domainLifetimeSent.get(domain || company.toLowerCase()) || 0\n  });\n}\n\n// Prioritize companies with 0 sends first (maximum breadth across companies), then role priority (EXEC > ENG), then real human names\ncandidates.sort((a, b) => {\n  if (a.Lifetime_Sent_Count !== b.Lifetime_Sent_Count) return a.Lifetime_Sent_Count - b.Lifetime_Sent_Count;\n  if (a.Role_Priority !== b.Role_Priority) return b.Role_Priority - a.Role_Priority;\n  if (a.Is_Generic_Name !== b.Is_Generic_Name) return a.Is_Generic_Name ? 1 : -1;\n  return a.row_number - b.row_number;\n});\n\n// 3. Pick up to emailsToSend (25) enforcing:\n//    - Lifetime max 2 per company\n//    - At least 3 days since last email to that company\n//    - Max 1 per company per run\n//    - Never email the same person twice\nconst selected = [];\nfor (const item of candidates) {\n  if (selected.length >= emailsToSend) break;\n  if (seenEmails.has(item.Clean_Email)) continue;\n\n  const dom = item.Clean_Domain;\n  const lifetimeCount = domainLifetimeSent.get(dom) || 0;\n  if (lifetimeCount >= maxLifetimePerCompany) continue;\n\n  const lastSentMs = domainLastSentMs.get(dom) || 0;\n  if (lastSentMs > 0 && Number.isFinite(todayMs)) {\n    const daysSinceLast = Math.floor((todayMs - lastSentMs) / (1000 * 60 * 60 * 24));\n    if (daysSinceLast < minDaysBetweenSameCompany) continue;\n  }\n\n  const currentDomainCount = domainCountsThisRun.get(dom) || 0;\n  if (currentDomainCount >= maxPerCompanyPerRun) continue;\n\n  const personKey = `${String(item.Name ?? '').trim().toLowerCase()}::${dom}`;\n  if (!item.Is_Generic_Name && sentPeople.has(personKey)) continue;\n\n  seenEmails.add(item.Clean_Email);\n  if (!item.Is_Generic_Name) sentPeople.add(personKey);\n  domainCountsThisRun.set(dom, currentDomainCount + 1);\n  domainLifetimeSent.set(dom, lifetimeCount + 1);\n\n  // Random integer delay between 31 and 40 seconds (inclusive)\n  const randomDelaySeconds = Math.floor(Math.random() * (maxDelay - minDelay + 1)) + minDelay;\n\n  selected.push({\n    json: {\n      row_number: item.row_number,\n      Company: item.Company,\n      Name: item.Name,\n      Email_id: item.Clean_Email,\n      Domain: item.Domain,\n      Draft_ID: item.Draft_ID,\n      randomDelaySeconds,\n      sentDateTag: todayTag,\n      batchIndex: selected.length + 1,\n      batchTotalLimit: emailsToSend\n    }\n  });\n}\n\nreturn selected;"
+        "jsCode": "const config = $('Anti-Spam Configuration (Batch Size = 25)').first().json;\nconst emailsToSend = Number(config.emailsToSend) || 25;\nconst maxPerCompanyPerRun = Number(config.maxPerCompanyPerRun) || 1;\nconst maxLifetimePerCompany = Number(config.maxLifetimePerCompany) || 2;\nconst minDaysBetweenSameCompany = Number(config.minDaysBetweenSameCompany) || 3;\nconst minDelay = Number(config.minDelaySeconds) || 31;\nconst maxDelay = Number(config.maxDelaySeconds) || 40;\nconst todayStr = String(config.todayIst || $now.setZone('Asia/Kolkata').toFormat('yyyy-MM-dd'));\nconst todayTag = 'SENT_' + todayStr;\nconst todayMs = Date.parse(todayStr + 'T00:00:00Z');\n\nconst draftResp = $('Gmail API: List Live Drafts').first()?.json ?? {};\nconst hasLiveDraftList = Array.isArray(draftResp.drafts) && !draftResp.nextPageToken;\nconst liveDraftIds = new Set(\n  (Array.isArray(draftResp.drafts) ? draftResp.drafts : [])\n    .map((d) => String(d.id ?? '').trim())\n    .filter(Boolean)\n);\n\nconst rows = $('Google Sheets: Read Master Sheet').all().map(i => i.json);\n\n// 1. Anti-bounce & spam-trap filters (hard bounces > 2% trigger Gmail spam flags)\nconst badPrefixRe = /^(support|help|info|sales|marketing|press|media|legal|privacy|security|billing|abuse|noreply|no-reply|office|admin|hello|contact|connect|connect-uk|enquiries|inquiries|care|customercare|feedback|compliance|investor|investors|pr|grievance|intouch|growth|demo|hi|team|founders|helpdesk|commandcenter|asiapacific|apac|emea|us|uk|aws-sales|careers|jobs|hr|hiring|recruitment|talent|people)@/i;\nconst badNameRe = /(\\d|[|/\\u00b7'()]|\\b(speakers?|funding|acquisitions?|overview|reviews?|salaries|executives?|board|directors?|leadership|jobs?|careers?|post|coverage|agenda|insiders?|talks?|technology|credit|payments|archives|spotlight|confluence|emergence|business head|native|speak|hysta)\\b)/i;\nconst genericNameRe = /^(engineering leader|hiring team|.*hiring team|.*team|team|recruitment|hr|careers)$/i;\nconst blockedDomains = new Set(['people.com', 'chiefinformation.com', 'i3investor.com', 'jobrapidocom.com', 'salesforce.com']);\n\nconst cleanDomain = (val) =>\n  String(val ?? '').trim().toLowerCase()\n    .replace(/^https?:\\/\\//, '').replace(/^www\\./, '').split(/[/?#]/)[0];\n\n// Track lifetime sends per domain, most recent send date per domain, and people already emailed\nconst domainLifetimeSent = new Map();\nconst domainLastSentMs = new Map();\nconst domainCountsThisRun = new Map();\nconst sentPeople = new Set();\n\nfor (const row of rows) {\n  const status = String(row.Status ?? '').trim().toUpperCase();\n  const draftId = String(row.Email_Thread_ID ?? '').trim();\n  const followup = String(row.Followup_Status ?? '').trim();\n  const email = String(row['Email _id'] ?? row.Email_id ?? '').trim().toLowerCase();\n  const dom = cleanDomain(row.Domain) || (email.includes('@') ? email.split('@')[1] : '') || String(row.Company ?? '').trim().toLowerCase();\n  const name = String(row.Name ?? '').trim().toLowerCase();\n\n  // Treat QUEUED rows whose draft is already gone from Gmail as ALREADY_SENT for lifetime company caps\n  const isStaleAlreadySent = status === 'QUEUED' && hasLiveDraftList && (!draftId || !liveDraftIds.has(draftId));\n\n  if (status === 'SENT' || isStaleAlreadySent) {\n    if (dom) {\n      domainLifetimeSent.set(dom, (domainLifetimeSent.get(dom) || 0) + 1);\n      const m = followup.match(/SENT_(\\d{4}-\\d{2}-\\d{2})/);\n      if (m) {\n        const sentMs = Date.parse(m[1] + 'T00:00:00Z');\n        if (Number.isFinite(sentMs)) {\n          const prev = domainLastSentMs.get(dom) || 0;\n          if (sentMs > prev) domainLastSentMs.set(dom, sentMs);\n        }\n      }\n      if (followup === todayTag) {\n        domainCountsThisRun.set(dom, (domainCountsThisRun.get(dom) || 0) + 1);\n      }\n    }\n    if (name && !genericNameRe.test(name) && dom) {\n      sentPeople.add(`${name}::${dom}`);\n    }\n  }\n}\n\n// 2. Collect eligible QUEUED rows with valid LIVE Draft IDs (unavailable drafts never count toward emailsToSend)\nconst candidates = [];\nconst seenEmails = new Set();\n\nfor (const row of rows) {\n  const status = String(row.Status ?? '').trim().toUpperCase();\n  const draftId = String(row.Email_Thread_ID ?? '').trim();\n  if (status !== 'QUEUED' || !draftId || !draftId.startsWith('r')) continue;\n  if (hasLiveDraftList && !liveDraftIds.has(draftId)) continue;\n\n  const email = String(row['Email _id'] ?? row.Email_id ?? '').trim().toLowerCase();\n  const name = String(row.Name ?? '').trim();\n  const company = String(row.Company ?? '').trim();\n  const domain = cleanDomain(row.Domain) || (email.includes('@') ? email.split('@')[1] : '');\n  const followup = String(row.Followup_Status ?? '').trim();\n\n  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) continue;\n  if (email.includes('..') || email.includes('.@')) continue;\n  if (badPrefixRe.test(email)) continue;\n  if (blockedDomains.has(domain)) continue;\n\n  const isGeneric = genericNameRe.test(name);\n  if (!isGeneric) {\n    if (badNameRe.test(name)) continue;\n    if (name.toLowerCase() === company.toLowerCase()) continue;\n  }\n\n  const rowNumber = Number(row.row_number);\n  if (!Number.isInteger(rowNumber) || rowNumber < 2) continue;\n\n  // Role priority score from Followup_Status tag set during cleanup/intake\n  let rolePriority = 50;\n  if (followup.startsWith('EXEC:')) rolePriority = 100;\n  else if (followup.startsWith('ENG:')) rolePriority = 90;\n  else if (followup.startsWith('MGMT:')) rolePriority = 70;\n  else if (followup.startsWith('HR:')) rolePriority = 60;\n\n  candidates.push({\n    ...row,\n    row_number: rowNumber,\n    Draft_ID: draftId,\n    Clean_Email: email,\n    Clean_Domain: domain || company.toLowerCase(),\n    Is_Generic_Name: isGeneric,\n    Role_Priority: rolePriority,\n    Lifetime_Sent_Count: domainLifetimeSent.get(domain || company.toLowerCase()) || 0\n  });\n}\n\n// Prioritize companies with 0 sends first (maximum breadth across companies), then role priority (EXEC > ENG), then real human names\ncandidates.sort((a, b) => {\n  if (a.Lifetime_Sent_Count !== b.Lifetime_Sent_Count) return a.Lifetime_Sent_Count - b.Lifetime_Sent_Count;\n  if (a.Role_Priority !== b.Role_Priority) return b.Role_Priority - a.Role_Priority;\n  if (a.Is_Generic_Name !== b.Is_Generic_Name) return a.Is_Generic_Name ? 1 : -1;\n  return a.row_number - b.row_number;\n});\n\n// 3. Pick up to emailsToSend enforcing:\n//    - Lifetime max 2 per company\n//    - At least 3 days since last email to that company\n//    - Max 1 per company per run\n//    - Never email the same person twice\nconst selected = [];\nfor (const item of candidates) {\n  if (selected.length >= emailsToSend) break;\n  if (seenEmails.has(item.Clean_Email)) continue;\n\n  const dom = item.Clean_Domain;\n  const lifetimeCount = domainLifetimeSent.get(dom) || 0;\n  if (lifetimeCount >= maxLifetimePerCompany) continue;\n\n  const lastSentMs = domainLastSentMs.get(dom) || 0;\n  if (lastSentMs > 0 && Number.isFinite(todayMs)) {\n    const daysSinceLast = Math.floor((todayMs - lastSentMs) / (1000 * 60 * 60 * 24));\n    if (daysSinceLast < minDaysBetweenSameCompany) continue;\n  }\n\n  const currentDomainCount = domainCountsThisRun.get(dom) || 0;\n  if (currentDomainCount >= maxPerCompanyPerRun) continue;\n\n  const personKey = `${String(item.Name ?? '').trim().toLowerCase()}::${dom}`;\n  if (!item.Is_Generic_Name && sentPeople.has(personKey)) continue;\n\n  seenEmails.add(item.Clean_Email);\n  if (!item.Is_Generic_Name) sentPeople.add(personKey);\n  domainCountsThisRun.set(dom, currentDomainCount + 1);\n  domainLifetimeSent.set(dom, lifetimeCount + 1);\n\n  // Random integer delay between 31 and 40 seconds (inclusive)\n  const randomDelaySeconds = Math.floor(Math.random() * (maxDelay - minDelay + 1)) + minDelay;\n\n  selected.push({\n    json: {\n      row_number: item.row_number,\n      Company: item.Company,\n      Name: item.Name,\n      Email_id: item.Clean_Email,\n      Domain: item.Domain,\n      Draft_ID: item.Draft_ID,\n      randomDelaySeconds,\n      sentDateTag: todayTag,\n      batchIndex: selected.length + 1,\n      batchTotalLimit: emailsToSend\n    }\n  });\n}\n\nreturn selected;"
       },
       "id": "21cdcc65-0789-406e-8104-ea5775d33657",
       "name": "Select Safe Batch & Assign 31-40s Random Delays",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        768,
+        944,
         336
       ]
     },
@@ -313,7 +333,7 @@
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
       "position": [
-        1040,
+        2000,
         336
       ]
     },
@@ -333,13 +353,13 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1312,
+        2272,
         144
       ],
       "onError": "continueErrorOutput",
       "credentials": {
         "gmailOAuth2": {
-          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "id": "9OhE6tb8k5bxke4y",
           "name": "Gmail account"
         }
       }
@@ -421,26 +441,26 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        1536,
+        2496,
         176
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "id": "y4FO5YiQIwAgg8of",
           "name": "Google Sheets account"
         }
       }
     },
     {
       "parameters": {
-        "jsCode": "const errItem = $input.first()?.json ?? {};\nconst errMsg = JSON.stringify(errItem);\nconst contact = $('Loop Over Drafts to Send').item.json;\n\n// Circuit breaker: immediately halt workflow if Gmail rate-limits or hits quota\nif (/429|rateLimitExceeded|userRateLimitExceeded|dailyLimitExceeded|quota/i.test(errMsg)) {\n  throw new Error('Anti-Spam Circuit Breaker: Gmail rate limit detected. Stopping batch immediately to protect account reputation.');\n}\n\nreturn [{\n  json: {\n    row_number: contact.row_number,\n    Status: 'DRAFT_MISSING',\n    Followup_Status: 'ERROR_SKIPPED',\n    randomDelaySeconds: contact.randomDelaySeconds\n  }\n}];"
+        "jsCode": "const errItem = $input.first()?.json ?? {};\nconst errObj = errItem.error ?? {};\nconst errText = JSON.stringify({\n  status: errObj.status ?? errObj.httpCode ?? null,\n  message: errObj.message ?? '',\n  description: errObj.description ?? '',\n  cause: errObj.cause?.message ?? ''\n});\nconst contact = $('Loop Over Drafts to Send').item.json;\n\n// Circuit breaker: ONLY inspect actual error fields (never Draft_ID or timestamp!)\nconst isRateLimit =\n  Number(errObj.status) === 429 ||\n  Number(errObj.httpCode) === 429 ||\n  /\\b429\\b|rateLimitExceeded|userRateLimitExceeded|dailyLimitExceeded|quotaExceeded/i.test(errText);\n\nif (isRateLimit) {\n  throw new Error('Anti-Spam Circuit Breaker: Gmail rate limit detected. Stopping batch immediately to protect account reputation.');\n}\n\nconst isAlreadySentOrMissing =\n  Number(errObj.status) === 400 ||\n  Number(errObj.status) === 404 ||\n  /Message not a draft|Not Found|Requested entity was not found/i.test(errText);\n\nreturn [{\n  json: {\n    row_number: contact.row_number,\n    Status: isAlreadySentOrMissing ? 'SENT' : 'DRAFT_ERROR',\n    Followup_Status: isAlreadySentOrMissing ? 'ALREADY_SENT' : 'ERROR_SKIPPED',\n    randomDelaySeconds: contact.randomDelaySeconds\n  }\n}];"
       },
       "id": "2c0eb5ef-7e42-4f76-9781-3f2f8f30cc1e",
       "name": "Handle Draft Error (Skip 404 / Stop on Quota Limit)",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1536,
+        2496,
         416
       ]
     },
@@ -510,12 +530,12 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        1776,
+        2736,
         416
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "id": "y4FO5YiQIwAgg8of",
           "name": "Google Sheets account"
         }
       }
@@ -529,23 +549,108 @@
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        2016,
+        2976,
         240
       ],
       "webhookId": "586f8789-b346-44de-ab53-7a247742b3e8"
+    },
+    {
+      "parameters": {
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/drafts?maxResults=500",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "options": {}
+      },
+      "id": "ad6216a4-cebd-4000-a8f3-bc5c07dd702b",
+      "name": "Gmail API: List Live Drafts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        528,
+        64
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "9OhE6tb8k5bxke4y",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const draftResp = $('Gmail API: List Live Drafts').first()?.json ?? {};\nconst hasDraftList = Array.isArray(draftResp.drafts) && !draftResp.nextPageToken;\nconst liveIds = new Set(\n  (Array.isArray(draftResp.drafts) ? draftResp.drafts : [])\n    .map((d) => String(d.id ?? '').trim())\n    .filter(Boolean)\n);\n\nconst rows = $('Google Sheets: Read Master Sheet').all().map((i) => i.json);\nconst data = [];\nlet staleCount = 0;\n\nif (hasDraftList) {\n  for (const row of rows) {\n    const status = String(row.Status ?? '').trim().toUpperCase();\n    const draftId = String(row.Email_Thread_ID ?? '').trim();\n    const rowNum = Number(row.row_number);\n    if (status === 'QUEUED' && Number.isInteger(rowNum) && rowNum >= 2) {\n      if (!draftId || !liveIds.has(draftId)) {\n        staleCount++;\n        data.push({ range: 'Sheet1!D' + rowNum, values: [['SENT']] });\n        data.push({ range: 'Sheet1!G' + rowNum, values: [['ALREADY_SENT']] });\n      }\n    }\n  }\n}\n\nreturn [{\n  json: {\n    hasDraftList,\n    liveDraftCount: liveIds.size,\n    staleCount,\n    batchBody: {\n      valueInputOption: 'USER_ENTERED',\n      data\n    }\n  }\n}];"
+      },
+      "id": "d4571220-553c-4fee-86ca-5c474a32a8e8",
+      "name": "Sync Already-Sent Drafts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        944,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "stale-gt-zero",
+              "leftValue": "={{ $json.staleCount }}",
+              "operator": {
+                "operation": "gt",
+                "type": "number"
+              },
+              "rightValue": 0
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          }
+        },
+        "options": {}
+      },
+      "id": "9b29cb5f-80ad-45d8-9246-121ce2636084",
+      "name": "If Unavailable Drafts Found",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1152,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ \"https://sheets.googleapis.com/v4/spreadsheets/\" + $env.GOOGLE_SHEET_ID + \"/values:batchUpdate\" }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.batchBody) }}",
+        "options": {}
+      },
+      "id": "97f45436-9088-4c21-8b64-c23ebd234642",
+      "name": "Sheets API: Mark Unavailable Drafts as SENT",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1424,
+        64
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "y4FO5YiQIwAgg8of",
+          "name": "Google Sheets account"
+        }
+      }
     }
   ],
   "nodeGroups": [
-    {
-      "id": "39d810cc-b9cd-4c60-9cd1-c9f0f94bbd5d",
-      "name": "1. Anti-Spam Batch Selection & Filtering",
-      "nodeNames": [
-        "Anti-Spam Configuration (Batch Size = 25)",
-        "Google Sheets: Read Master Sheet",
-        "Select Safe Batch & Assign 31-40s Random Delays"
-      ],
-      "description": "Reads the Master Sheet, filters bounce/role addresses, caps at 1 email per company per run, and selects 25 drafts."
-    },
     {
       "id": "e7bd7d79-0fad-43f7-b992-37100719a790",
       "name": "2. Throttled Gmail Draft Sender & Sheet Tracker",
@@ -558,9 +663,22 @@
         "Wait: Random 31-40s Anti-Spam Delay"
       ],
       "description": "Sends each selected Gmail draft, marks row as SENT in Google Sheets, and waits 31-40s randomly between sends."
+    },
+    {
+      "id": "13413275-6381-4439-b022-ac44e2565f57",
+      "name": "1. Anti-Spam Batch Selection & Filtering",
+      "nodeNames": [
+        "Anti-Spam Configuration (Batch Size = 25)",
+        "Gmail API: List Live Drafts",
+        "Google Sheets: Read Master Sheet",
+        "Sync Already-Sent Drafts",
+        "If Unavailable Drafts Found",
+        "Sheets API: Mark Unavailable Drafts as SENT",
+        "Select Safe Batch & Assign 31-40s Random Delays"
+      ],
+      "description": "Loads config, syncs already-sent drafts in Sheets, and picks a safe batch of live drafts"
     }
   ],
-  "activeVersion": null,
   "meta": {
     "aiBuilderAssisted": true,
     "builderVariant": "mcp"
